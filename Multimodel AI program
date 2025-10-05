@@ -1,0 +1,80 @@
+sensor_readings = [25, 40, 300, -120, 180, 199, -10, 75, 210, 0, 50, 180, -200]
+
+clean_data = []
+for reading in sensor_readings:
+    if -100 <= reading <= 200:
+        clean_data.append(reading)
+
+classified = []
+for value in clean_data:
+    if value < 0:
+        classified.append((value, "Outage"))
+    elif 0 <= value <= 80:
+        classified.append((value, "Normal"))
+    elif 81 <= value <= 150:
+        classified.append((value, "Elevated"))
+    else:
+        classified.append((value, "Critical"))
+
+minimum = min(clean_data)
+maximum = max(clean_data)
+average = sum(clean_data) / len(clean_data)
+
+moving_averages = []
+for i in range(len(clean_data) - 2):
+    window = clean_data[i:i+3]
+    moving_avg = sum(window) / 3
+    moving_averages.append(round(moving_avg, 2))
+
+def print_summary():
+    print("Sensor Summary ---")
+    print(f"Total valid readings: {len(clean_data)}")
+    print(f"Min: {minimum}")
+    print(f"Max: {maximum}")
+    print(f"Average: {round(average, 2)}")
+    print(f"Moving averages (3 values): {moving_averages}")
+    print("\nClassified readings:")
+    for val, label in classified:
+        print(f"  {val:>4} -> {label}")
+
+def search_value():
+    val = int(input("Enter value to search: "))
+    count = clean_data.count(val)
+    print(f"{val} appears {count} time(s) in clean data.")
+
+def filter_threshold():
+    th = int(input("Show values above what threshold? "))
+    result = [x for x in clean_data if x > th]
+    print(f"Values above {th}: {result}")
+
+def replace_outliers():
+    print("Replacing values above 190 with 190 (soft cap)...")
+    for i in range(len(clean_data)):
+        if clean_data[i] > 190:
+            clean_data[i] = 190
+    print("Outliers replaced successfully.")
+
+while True:
+    print("\n SENSOR DATA MENU")
+    print("a) Print summary")
+    print("b) Search for a value")
+    print("c) Filter above threshold")
+    print("d) Replace outliers")
+    print("e) Exit")
+
+    choice = input("Enter choice (a/b/c/d/e): ").lower()
+
+    match choice:
+        case 'a':
+            print_summary()
+        case 'b':
+            search_value()
+        case 'c':
+            filter_threshold()
+        case 'd':
+            replace_outliers()
+        case 'e':
+            print("Exiting program... Goodbye!")
+            break
+        case _:
+            print("Invalid choice! Please try again.")
